@@ -65,6 +65,7 @@
   "settingsGrantNone": "未許可",
   "settingsGrantRequested": "許可を申請しました。ホストのダイアログで確認してください。",
   "settingsGrantRequestFail": "許可操作に失敗しました。後でもう一度お試しください。",
+  "settingsGrantCleanupPending": "サイトデータの削除がまだ完了していません。「アクセスを取り消す」を再試行してください。繰り返し失敗する場合は OTools を再起動してからお試しください。",
   "settingsGrantRevoked": "許可を取り消しました。",
   "settingsRequestAccess": "アクセスを申請",
   "settingsRevoke": "許可を取り消す",

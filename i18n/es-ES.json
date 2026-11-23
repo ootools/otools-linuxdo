@@ -65,6 +65,7 @@
   "settingsGrantNone": "Sin conceder",
   "settingsGrantRequested": "Acceso solicitado: confírmelo en el diálogo del anfitrión.",
   "settingsGrantRequestFail": "La operación falló. Inténtelo más tarde.",
+  "settingsGrantCleanupPending": "La limpieza de los datos del sitio no ha terminado. Reintente «Revocar acceso»; si falla repetidamente, reinicie OTools e inténtelo de nuevo.",
   "settingsGrantRevoked": "Acceso revocado.",
   "settingsRequestAccess": "Solicitar acceso",
   "settingsRevoke": "Revocar acceso",

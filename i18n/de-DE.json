@@ -65,6 +65,7 @@
   "settingsGrantNone": "Nicht genehmigt",
   "settingsGrantRequested": "Zugriff angefragt — bitte im Host-Dialog bestätigen.",
   "settingsGrantRequestFail": "Die Aktion ist fehlgeschlagen. Bitte später erneut versuchen.",
+  "settingsGrantCleanupPending": "Die Bereinigung der Websitedaten ist noch nicht abgeschlossen. Versuchen Sie „Zugriff widerrufen“ erneut; falls es wiederholt fehlschlägt, starten Sie OTools neu und versuchen Sie es erneut.",
   "settingsGrantRevoked": "Zugriff widerrufen.",
   "settingsRequestAccess": "Zugriff anfragen",
   "settingsRevoke": "Zugriff widerrufen",

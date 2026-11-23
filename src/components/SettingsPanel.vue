@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { clearCache } from '../cache';
 import { testConnection } from '../api';
 import { createLinuxdoSiteSession, type SiteSessionGrantSummary } from '../site-session.ts';
+import { grantFailureI18nKey } from '../grant-status.ts';
 
 const props = defineProps<{
   open: boolean;
@@ -64,9 +65,7 @@ const handleRequestAccess = async (): Promise<void> => {
         ? props.t('settingsGrantActive')
         : props.t('settingsGrantRequested');
   } catch (error) {
-    grantStatusText.value = (error as { code?: string }).code === 'unsupported_host'
-      ? props.t('errorUnsupportedHost')
-      : props.t('settingsGrantRequestFail');
+    grantStatusText.value = props.t(grantFailureI18nKey((error as { code?: string }).code));
   } finally {
     busy.value = false;
     flashSaved();
@@ -79,8 +78,8 @@ const handleRevoke = async (): Promise<void> => {
     await session.revoke();
     grantStatusText.value = props.t('settingsGrantRevoked');
     grantActive.value = false;
-  } catch {
-    grantStatusText.value = props.t('settingsGrantRequestFail');
+  } catch (error) {
+    grantStatusText.value = props.t(grantFailureI18nKey((error as { code?: string }).code));
   } finally {
     busy.value = false;
     flashSaved();

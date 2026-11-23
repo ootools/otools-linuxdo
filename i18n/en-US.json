@@ -65,6 +65,7 @@
   "settingsGrantNone": "Not granted",
   "settingsGrantRequested": "Access requested — confirm it in the host dialog.",
   "settingsGrantRequestFail": "The grant operation failed. Try again later.",
+  "settingsGrantCleanupPending": "Site data cleanup hasn't finished. Retry “Revoke access”; if it keeps failing, restart OTools and try again.",
   "settingsGrantRevoked": "Access revoked.",
   "settingsRequestAccess": "Request access",
   "settingsRevoke": "Revoke access",

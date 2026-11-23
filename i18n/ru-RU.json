@@ -65,6 +65,7 @@
   "settingsGrantNone": "Не выдан",
   "settingsGrantRequested": "Доступ запрошен — подтвердите его в диалоге хоста.",
   "settingsGrantRequestFail": "Операция не удалась. Повторите позже.",
+  "settingsGrantCleanupPending": "Очистка данных сайта ещё не завершена. Повторите «Отозвать доступ»; при повторных сбоях перезапустите OTools и попробуйте снова.",
   "settingsGrantRevoked": "Доступ отозван.",
   "settingsRequestAccess": "Запросить доступ",
   "settingsRevoke": "Отозвать доступ",

@@ -65,6 +65,7 @@
   "settingsGrantNone": "غير ممنوح",
   "settingsGrantRequested": "تم طلب الإذن — أكّده في نافذة المضيف.",
   "settingsGrantRequestFail": "فشلت العملية. حاول لاحقًا.",
+  "settingsGrantCleanupPending": "لم يكتمل تنظيف بيانات الموقع بعد. أعد محاولة «إلغاء التفويض»؛ وإذا استمر الفشل فأعد تشغيل OTools ثم حاول مرة أخرى.",
   "settingsGrantRevoked": "أُلغي الإذن.",
   "settingsRequestAccess": "طلب الوصول",
   "settingsRevoke": "إلغاء الإذن",
