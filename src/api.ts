@@ -316,16 +316,18 @@ export function fetchTopic(id: number, page = 1, force = false): Promise<TopicDe
   });
 }
 
-/** 设置面板「测试连接」：绕过 mock 与缓存，报告 ok/blocked/权限/平台支持状态。 */
-export async function testConnection(): Promise<{
+export type TestConnectionResult = {
   ok: boolean;
   blocked: boolean;
   permission: boolean;
   unsupported: boolean;
   status: number;
-}> {
+};
+
+/** 设置面板「测试连接」：绕过 mock 与缓存，报告 ok/blocked/权限/平台支持状态。 */
+export async function testConnection(options: { silent?: boolean } = {}): Promise<TestConnectionResult> {
   await throttle();
-  netBusy.value = true;
+  if (!options.silent) netBusy.value = true;
   try {
     const result = await siteSession.request('/latest.json', { no_definitions: 'true', page: '1' });
     if (result.ok) {
@@ -349,6 +351,6 @@ export async function testConnection(): Promise<{
       status: 0,
     };
   } finally {
-    netBusy.value = false;
+    if (!options.silent) netBusy.value = false;
   }
 }

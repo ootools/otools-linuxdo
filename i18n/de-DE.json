@@ -71,5 +71,7 @@
   "settingsRevoke": "Zugriff widerrufen",
   "settingsOpenSite": "Website-Verifizierung öffnen",
   "settingsVerifyHint": "Bei einer menschlichen Verifizierung \"Website-Verifizierung öffnen\" klicken, im Host-Fenster abschließen und hier erneut versuchen.",
-  "settingsGrantBody": "linux.do-Websitedaten liegen in einer isolierten Sitzung auf diesem Gerät, getrennt vom Browser, und können jederzeit widerrufen werden."
+  "settingsGrantBody": "linux.do-Websitedaten liegen in einer isolierten Sitzung auf diesem Gerät, getrennt vom Browser, und können jederzeit widerrufen werden.",
+  "settingsVerifyWaiting": "Warte auf die Bestätigung … ({seconds} s vergangen; danach geht es automatisch weiter)",
+  "settingsVerifyTimeout": "Die Bestätigung ist noch nicht abgeschlossen. Schließe sie im Host-Fenster ab und klicke dann auf „Verbindung testen“."
 }

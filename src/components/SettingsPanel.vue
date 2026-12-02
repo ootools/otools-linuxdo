@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { clearCache } from '../cache';
 import { testConnection } from '../api';
 import { createLinuxdoSiteSession, type SiteSessionGrantSummary } from '../site-session.ts';
 import { grantFailureI18nKey } from '../grant-status.ts';
+import {
+  cancelVerification,
+  getVerificationState,
+  startVerification,
+  subscribeVerification,
+  type VerificationStatus,
+} from '../verification.ts';
 
 const props = defineProps<{
   open: boolean;
@@ -17,22 +24,39 @@ const emit = defineEmits<{
 const session = createLinuxdoSiteSession();
 const grantActive = ref(false);
 const grantStatusText = ref('');
-const testState = ref<'idle' | 'testing' | 'ok' | 'blocked' | 'fail' | 'permission' | 'unsupported'>('idle');
+const testState = ref<'idle' | 'testing' | 'waiting' | 'ok' | 'blocked' | 'fail' | 'permission' | 'unsupported' | 'timeout'>('idle');
 const testStatus = ref(0);
+const verifyElapsed = ref(0);
 const busy = ref(false);
 const savedHint = ref(false);
 let savedTimer = 0;
+
+const testStateFromVerification = (
+  status: VerificationStatus,
+): 'idle' | 'waiting' | 'ok' | 'permission' | 'unsupported' | 'timeout' | 'fail' => {
+  if (status === 'idle') return 'idle';
+  if (status === 'opening' || status === 'waiting') return 'waiting';
+  if (status === 'failed') return 'fail';
+  return status;
+};
 
 watch(
   () => props.open,
   (open) => {
     if (open) {
-      testState.value = 'idle';
-      testStatus.value = 0;
+      const current = getVerificationState();
+      testState.value = testStateFromVerification(current.status);
+      testStatus.value = current.result?.status ?? 0;
+      verifyElapsed.value = current.elapsedMs;
       void refreshGrants();
     }
   },
 );
+
+onBeforeUnmount(() => {
+  unsubscribeVerification();
+  window.clearTimeout(savedTimer);
+});
 
 const flashSaved = (): void => {
   savedHint.value = true;
@@ -55,6 +79,19 @@ const refreshGrants = async (): Promise<void> => {
   }
 };
 
+// 与 App.vue 共享同一个验证流程；这里只把状态映射到面板展示。
+const unsubscribeVerification = subscribeVerification((state) => {
+  verifyElapsed.value = state.elapsedMs;
+  if (state.status === 'idle') return;
+  const next = testStateFromVerification(state.status);
+  if (next === 'ok') {
+    testStatus.value = state.result?.status ?? 200;
+    flashSaved();
+    void refreshGrants();
+  }
+  testState.value = next;
+});
+
 const handleRequestAccess = async (): Promise<void> => {
   busy.value = true;
   try {
@@ -76,6 +113,8 @@ const handleRevoke = async (): Promise<void> => {
   busy.value = true;
   try {
     await session.revoke();
+    cancelVerification();
+    testState.value = 'idle';
     grantStatusText.value = props.t('settingsGrantRevoked');
     grantActive.value = false;
   } catch (error) {
@@ -86,25 +125,10 @@ const handleRevoke = async (): Promise<void> => {
   }
 };
 
-/** challenge 需要人工验证：打开宿主的站点窗口，用户亲自完成后回来重试。 */
-const handleOpenSite = async (): Promise<void> => {
-  busy.value = true;
-  try {
-    await session.open();
-    testState.value = 'idle';
-    grantStatusText.value = props.t('settingsVerifyHint');
-  } catch (error) {
-    const code = (error as { code?: string }).code;
-    testState.value =
-      code === 'unsupported_host' || code === 'unsupported_platform'
-        ? 'unsupported'
-        : code === 'permission_required' || code === 'permission_denied'
-          ? 'permission'
-          : 'fail';
-  } finally {
-    busy.value = false;
-    flashSaved();
-  }
+/** challenge 需要人工验证：打开宿主的站点窗口，用户亲自完成后自动检测。 */
+const handleOpenSite = (): void => {
+  grantStatusText.value = props.t('settingsVerifyHint');
+  void startVerification();
 };
 
 const handleClearCache = (): void => {
@@ -113,6 +137,7 @@ const handleClearCache = (): void => {
 };
 
 const handleTest = async (): Promise<void> => {
+  cancelVerification();
   testState.value = 'testing';
   const result = await testConnection();
   testStatus.value = result.status;
@@ -171,6 +196,12 @@ const stateLabel = computed(() => props.t('settingsGrantStatus'));
             </div>
             <p v-if="testState === 'ok'" class="test-result is-ok">
               {{ t('settingsTestOk', { status: testStatus }) }}
+            </p>
+            <p v-else-if="testState === 'waiting'" class="test-result is-waiting">
+              {{ t('settingsVerifyWaiting', { seconds: Math.floor(verifyElapsed / 1000) }) }}
+            </p>
+            <p v-else-if="testState === 'timeout'" class="test-result is-blocked">
+              {{ t('settingsVerifyTimeout') }}
             </p>
             <p v-else-if="testState === 'blocked'" class="test-result is-blocked">
               {{ t('settingsTestBlocked', { status: testStatus }) }}
@@ -241,6 +272,7 @@ const stateLabel = computed(() => props.t('settingsGrantStatus'));
 .saved-hint { font-size: 12px; color: var(--ld-muted, #6a7386); margin: 0; }
 .test-result { margin: 0; font-size: 13px; padding: 8px 10px; border-radius: 8px; }
 .test-result.is-ok { background: #e4f5eb; color: #20623a; }
+.test-result.is-waiting { background: #eaf0ff; color: #2b4e9b; }
 .test-result.is-blocked { background: #fff0e6; color: #873b0a; }
 .test-result.is-fail { background: #fdeaea; color: #8f2323; }
 .about-text { margin: 0; font-size: 12.5px; line-height: 1.6; }

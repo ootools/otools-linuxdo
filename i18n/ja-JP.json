@@ -71,5 +71,7 @@
   "settingsRevoke": "許可を取り消す",
   "settingsOpenSite": "サイト認証を開く",
   "settingsVerifyHint": "人間認証が表示されたら「サイト認証を開く」を押し、ホストのウィンドウで認証を済ませてから再試行してください。",
-  "settingsGrantBody": "linux.do のウェブサイトデータはこの端末の分離されたセッションに保存され、ブラウザとは別物です。いつでも取り消せます。"
+  "settingsGrantBody": "linux.do のウェブサイトデータはこの端末の分離されたセッションに保存され、ブラウザとは別物です。いつでも取り消せます。",
+  "settingsVerifyWaiting": "人間の認証が完了するのを待っています…（{seconds} 秒経過、完了すると自動で続行します）",
+  "settingsVerifyTimeout": "認証がまだ完了していません。ホストウィンドウで認証を済ませてから「接続をテスト」を押してください。"
 }

@@ -71,5 +71,7 @@
   "settingsRevoke": "撤销授权",
   "settingsOpenSite": "打开站点验证",
   "settingsVerifyHint": "遇到人机验证时点「打开站点验证」，在宿主窗口完成验证后回来重试。",
-  "settingsGrantBody": "linux.do 的网站数据保存在本设备的隔离会话中，与浏览器互不影响，可随时撤销。"
+  "settingsGrantBody": "linux.do 的网站数据保存在本设备的隔离会话中，与浏览器互不影响，可随时撤销。",
+  "settingsVerifyWaiting": "等待人机验证完成…（已等待 {seconds} 秒，完成后会自动继续）",
+  "settingsVerifyTimeout": "验证仍未完成。请在宿主窗口完成验证后点「测试连接」。"
 }

@@ -71,5 +71,7 @@
   "settingsRevoke": "Revocar acceso",
   "settingsOpenSite": "Abrir verificación del sitio",
   "settingsVerifyHint": "Si aparece una verificación humana, pulse \"Abrir verificación del sitio\", complétela en la ventana del anfitrión y reintente aquí.",
-  "settingsGrantBody": "Los datos de linux.do se guardan en una sesión aislada de este dispositivo, separados del navegador, y pueden revocarse en cualquier momento."
+  "settingsGrantBody": "Los datos de linux.do se guardan en una sesión aislada de este dispositivo, separados del navegador, y pueden revocarse en cualquier momento.",
+  "settingsVerifyWaiting": "Esperando a que termine la verificación… ({seconds} s transcurridos; continuará automáticamente)",
+  "settingsVerifyTimeout": "La verificación sigue pendiente. Complétela en la ventana del anfitrión y pulse «Probar conexión»."
 }

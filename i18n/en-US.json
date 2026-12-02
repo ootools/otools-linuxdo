@@ -71,5 +71,7 @@
   "settingsRevoke": "Revoke access",
   "settingsOpenSite": "Open site verification",
   "settingsVerifyHint": "When a human verification appears, click \"Open site verification\", finish it in the host window, then retry here.",
-  "settingsGrantBody": "linux.do website data is kept in an isolated session on this device, separate from your browser, and can be revoked at any time."
+  "settingsGrantBody": "linux.do website data is kept in an isolated session on this device, separate from your browser, and can be revoked at any time.",
+  "settingsVerifyWaiting": "Waiting for verification… ({seconds}s elapsed; will continue automatically)",
+  "settingsVerifyTimeout": "Verification still pending. Finish it in the host window, then click \"Test connection\"."
 }

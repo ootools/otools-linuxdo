@@ -8,6 +8,12 @@ import {
 } from './api';
 import { formatCount } from './format';
 import { useI18n } from './i18n';
+import {
+  cancelVerification,
+  startVerification,
+  subscribeVerification,
+  type VerificationStatus,
+} from './verification.ts';
 import type { Category, DiscourseUser, ListSource, Topic } from './types';
 import AppIcon from './components/AppIcon.vue';
 import CategorySidebar from './components/CategorySidebar.vue';
@@ -36,6 +42,8 @@ const query = ref('');
 const narrow = ref(false);
 const sidebarOpen = ref(false);
 const settingsOpen = ref(false);
+const verificationStatus = ref<VerificationStatus>('idle');
+const verificationElapsed = ref(0);
 
 const isMock = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('mock');
 
@@ -86,6 +94,7 @@ const loadCategories = async (force = false): Promise<void> => {
     categories.value = await fetchCategories(force);
   } catch (error) {
     categoriesError.value = toApiError(error);
+    maybeAutoRenew(categoriesError.value);
   } finally {
     categoriesLoading.value = false;
   }
@@ -114,6 +123,7 @@ const loadTopics = async (force = false): Promise<void> => {
     users.value = [];
     hasMore.value = false;
     topicsError.value = toApiError(error);
+    maybeAutoRenew(topicsError.value);
   } finally {
     if (token === topicsRequestToken) topicsLoading.value = false;
   }
@@ -140,10 +150,32 @@ const loadMoreTopics = async (): Promise<void> => {
   } catch (error) {
     if (token !== topicsRequestToken) return;
     topicsError.value = toApiError(error);
+    maybeAutoRenew(topicsError.value);
   } finally {
     if (token === topicsRequestToken) topicsLoading.value = false;
   }
 };
+
+const AUTO_RENEW_COOLDOWN_MS = 60_000;
+let lastAutoRenewAt = 0;
+
+/** 403 = CF 挑战又来了：自动重开验证窗口，通过后重载刚才失败的数据。 */
+const maybeAutoRenew = (error: LinuxdoApiError): void => {
+  if (error.kind !== 'blocked' || settingsOpen.value) return;
+  const now = Date.now();
+  if (now - lastAutoRenewAt < AUTO_RENEW_COOLDOWN_MS) return;
+  lastAutoRenewAt = now;
+  void startVerification();
+};
+
+const unsubscribeVerification = subscribeVerification((state) => {
+  verificationStatus.value = state.status;
+  verificationElapsed.value = state.elapsedMs;
+  if (state.status === 'ok') {
+    void loadCategories(true);
+    void loadTopics(true);
+  }
+});
 
 const selectSource = (next: ListSource): void => {
   activeTopicId.value = null;
@@ -226,6 +258,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  unsubscribeVerification();
+  cancelVerification();
   resizeObserver?.disconnect();
   window.removeEventListener('resize', onWindowResize);
   window.removeEventListener('keydown', onKeyDown);
@@ -317,7 +351,10 @@ onUnmounted(() => {
       <span class="status-source">{{ t('source') }}</span>
       <span v-if="isMock" class="mock-badge">{{ t('mockHint') }}</span>
       <span class="status-spacer" />
-      <span v-if="netBusy" class="status-busy">{{ t('loading') }}</span>
+      <span v-if="verificationStatus === 'opening' || verificationStatus === 'waiting'" class="status-verify">
+        {{ t('settingsVerifyWaiting', { seconds: Math.floor(verificationElapsed / 1000) }) }}
+      </span>
+      <span v-else-if="netBusy" class="status-busy">{{ t('loading') }}</span>
     </footer>
 
     <SettingsPanel :open="settingsOpen" :t="t" @close="settingsOpen = false" />
@@ -493,6 +530,11 @@ onUnmounted(() => {
 
 .status-busy {
   font-variant-numeric: tabular-nums;
+}
+
+.status-verify {
+  font-variant-numeric: tabular-nums;
+  color: #4e6fd4;
 }
 
 .mock-badge {
